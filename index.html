@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4B5436" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Portal Operativo | Garombo Inmobiliaria</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #E0E5D3;
+      color: #1B2300;
+    }
+    .card-garombo {
+      background-color: #F7F9F2;
+      border: 1px solid #B6C198;
+      border-radius: 1rem;
+    }
+    .input-garombo {
+      background-color: #FFFFFF;
+      border: 1px solid #B6C198;
+      color: #1B2300;
+      border-radius: 0.65rem;
+      padding: 0.65rem 0.85rem;
+      width: 100%;
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease;
+    }
+    .input-garombo:focus {
+      outline: none;
+      border-color: #4B5436;
+      box-shadow: 0 0 0 2px rgba(75, 84, 54, 0.18);
+    }
+    .btn-primario {
+      background-color: #4B5436;
+      color: #FFFFFF;
+      font-weight: 600;
+      border-radius: 0.75rem;
+      transition: all 0.15s ease;
+    }
+    .btn-primario:hover:not(:disabled) {
+      background-color: #3A4229;
+    }
+    .btn-primario:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-acento {
+      background-color: #D1A885;
+      color: #1B2300;
+      font-weight: 600;
+      border-radius: 0.75rem;
+    }
+    #canvasFirma {
+      touch-action: none;
+      background-color: #FFFFFF;
+      border: 2px dashed #4B5436;
+      border-radius: 0.75rem;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- BARRA SUPERIOR Y NAVEGACIÓN DEL ECOSISTEMA -->
+  <header class="sticky top-0 z-30 bg-[#4B5436] text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#B6C198] text-[#1B2300] font-bold flex items-center justify-center text-lg">
+          G
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight">Garombo Inmobiliaria</h1>
+          <p class="text-xs text-[#E0E5D3] opacity-90">Portal Operativo Unificado</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnNuevaActa" type="button" class="text-xs bg-[#3A4229] hover:bg-[#2c331f] px-3 py-1.5 rounded-lg border border-[#B6C198]/40">
+          🔄 Nueva Entrega
+        </button>
+        <button id="btnConfig" type="button" title="Configurar conexión" class="text-sm bg-[#3A4229] px-2.5 py-1.5 rounded-lg">
+          ⚙️
+        </button>
+      </div>
+    </div>
+
+    <!-- Pestañas preparadas para migrar el resto de los módulos -->
+    <nav class="max-w-3xl mx-auto px-4 flex gap-2 overflow-x-auto pb-2 text-xs font-medium">
+      <span class="px-3 py-1.5 rounded-full bg-[#D1A885] text-[#1B2300] font-bold whitespace-nowrap">
+        📋 Relevar Entrega
+      </span>
+      <span class="px-3 py-1.5 rounded-full bg-white/10 text-white/60 whitespace-nowrap" title="Próximo módulo a migrar">
+        ⚖️ Contratos IA
+      </span>
+      <span class="px-3 py-1.5 rounded-full bg-white/10 text-white/60 whitespace-nowrap" title="Próximo módulo a migrar">
+        📊 Base Contratos
+      </span>
+      <span class="px-3 py-1.5 rounded-full bg-white/10 text-white/60 whitespace-nowrap" title="Próximo módulo a migrar">
+        💰 Tasador IA
+      </span>
+      <span class="px-3 py-1.5 rounded-full bg-white/10 text-white/60 whitespace-nowrap" title="Próximo módulo a migrar">
+        📣 Marketing IA
+      </span>
+    </nav>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL: RELEVAR ENTREGA -->
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Aviso de configuración si falta URL del motor -->
+    <div id="alertaConfig" class="hidden bg-amber-100 border border-amber-400 text-amber-950 px-4 py-3 rounded-xl text-sm">
+      ⚠️ <strong>Falta conectar el Motor de Google Apps Script.</strong> Tocá el ícono ⚙️ arriba a la derecha o pegá tu URL <code>/exec</code> en <code>API_URL_FIJA</code> dentro de <code>app.js</code>.
+    </div>
+
+    <!-- SECCIÓN 1: DATOS DEL INMUEBLE Y LOCATARIO -->
+    <section class="card-garombo p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-[#B6C198] pb-2">
+        <h2 class="font-bold text-base">1. Datos de la Entrega</h2>
+        <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#E0E5D3] font-medium">Autoguardado activo</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Fecha de Entrega *</label>
+          <input type="date" id="fecha" class="input-garombo" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Ciudad *</label>
+          <input type="text" id="ciudad" value="Río Cuarto" class="input-garombo" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Domicilio del Inmueble *</label>
+        <input type="text" id="domicilio" placeholder="Ej: Moreno 657, Depto 4 E" class="input-garombo" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nombre y Apellido Locatario/a *</label>
+          <input type="text" id="locatario" placeholder="Quien recibe las llaves" class="input-garombo" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">D.N.I. *</label>
+          <input type="text" id="dni" inputmode="numeric" placeholder="Sin puntos" class="input-garombo" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Link de Google Drive (Fotos de estado general)</label>
+        <input type="url" id="linkDrive" placeholder="https://drive.google.com/drive/folders/..." class="input-garombo" />
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: FOTOS DE DESPERFECTOS / OBSERVACIONES -->
+    <section class="card-garombo p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-[#B6C198] pb-2">
+        <div>
+          <h2 class="font-bold text-base">2. Relevamiento Fotográfico de Detalles</h2>
+          <p class="text-xs text-[#4B5436]">Se comprimen en el teléfono al instante (~90 KB por foto).</p>
+        </div>
+        <span id="contadorFotos" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#B6C198]">0 fotos</span>
+      </div>
+
+      <!-- Inputs ocultos -->
+      <input type="file" id="inputGaleria" accept="image/*" multiple class="hidden" />
+      <input type="file" id="inputCamara" accept="image/*" capture="environment" class="hidden" />
+
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="btnAbrirGaleria" class="btn-primario py-3 px-4 text-sm flex items-center justify-center gap-2">
+          🖼️ Subir de Galería
+        </button>
+        <button type="button" id="btnAbrirCamara" class="btn-acento py-3 px-4 text-sm flex items-center justify-center gap-2">
+          📸 Tomar Foto
+        </button>
+      </div>
+
+      <p id="estadoCompresion" class="hidden text-xs font-semibold text-[#4B5436] animate-pulse"></p>
+
+      <!-- Grilla de miniaturas -->
+      <div id="grillaFotos" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Aclaraciones para guiar a la IA (opcional)</label>
+        <textarea id="contexto" rows="2" placeholder="Ej: Foto 1 mancha vieja en piso cocina; Foto 2 marca en puerta dormitorio." class="input-garombo"></textarea>
+      </div>
+
+      <button type="button" id="btnAnalizarIA" class="w-full py-3 px-4 rounded-xl border-2 border-[#4B5436] text-[#1B2300] bg-[#E0E5D3] hover:bg-[#B6C198] font-bold text-sm transition">
+        🧠 Analizar Fotos y Redactar Observaciones con IA
+      </button>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Detalle que saldrá en el Acta (editable antes de firmar)</label>
+        <textarea id="detalleFallas" rows="6" placeholder="- Cocina: Mancha superficial en mesada.\n- Baño: Cerámico con fisura leve junto al vanitory." class="input-garombo font-mono text-xs leading-relaxed"></textarea>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: FIRMA DIGITAL Y EMISIÓN -->
+    <section class="card-garombo p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-[#B6C198] pb-2">
+        <div>
+          <h2 class="font-bold text-base">3. Conformidad del Locatario/a</h2>
+          <p class="text-xs text-[#4B5436]">Revisar el detalle superior antes de firmar en el recuadro.</p>
+        </div>
+        <button type="button" id="btnLimpiarFirma" class="text-xs font-semibold text-red-800 bg-red-100 hover:bg-red-200 px-3 py-1 rounded-lg">
+          Borrar firma
+        </button>
+      </div>
+
+      <div class="flex justify-center">
+        <canvas id="canvasFirma" class="w-full max-w-[380px] h-[190px]"></canvas>
+      </div>
+
+      <button type="button" id="btnGenerarActa" class="btn-primario w-full py-4 text-base shadow-md">
+        💾 GUARDAR EN DRIVE Y DESCARGAR WORD
+      </button>
+
+      <div id="mensajeEstado" class="hidden p-3.5 rounded-xl text-sm font-medium"></div>
+
+      <!-- TARJETA DE RESULTADO PERSISTENTE -->
+      <div id="panelResultado" class="hidden bg-emerald-50 border-2 border-emerald-600 rounded-xl p-4 space-y-3">
+        <p class="text-emerald-950 font-bold text-sm">✅ Relevamiento archivado en Google Drive y listo para descargar:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" id="btnDescargarWord" class="btn-primario py-2.5 px-3 text-xs text-center">
+            📥 Descargar Word (.docx)
+          </button>
+          <a id="linkAbrirCarpeta" href="#" target="_blank" rel="noopener" class="btn-acento py-2.5 px-3 text-xs text-center block">
+            📂 Abrir Carpeta Drive
+          </a>
+          <a id="linkAbrirDoc" href="#" target="_blank" rel="noopener" class="bg-white border border-[#4B5436] text-[#1B2300] font-semibold rounded-xl py-2.5 px-3 text-xs text-center block">
+            📄 Ver Google Doc
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE CONFIGURACIÓN DE URL (SOLO SI API_URL_FIJA ESTÁ VACÍA) -->
+  <div id="modalConfig" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-[#F7F9F2] border border-[#4B5436] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <h3 class="font-bold text-base">⚙️ Conexión con Motor Apps Script</h3>
+      <p class="text-xs text-[#4B5436]">
+        Pegá la URL de implementación web (termina en <code>/exec</code>). Para que ningún empleado tenga que hacer esto, pegala fija en la línea 1 de <code>app.js</code>.
+      </p>
+      <input type="url" id="inputApiUrl" placeholder="https://script.google.com/macros/s/.../exec" class="input-garombo text-xs" />
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btnCerrarModal" class="px-4 py-2 text-xs font-semibold rounded-lg bg-gray-200">Cancelar</button>
+        <button type="button" id="btnGuardarModal" class="btn-primario px-4 py-2 text-xs">Guardar y Probar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
